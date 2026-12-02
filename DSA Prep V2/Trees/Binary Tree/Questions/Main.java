@@ -878,9 +878,127 @@ class Main {
         }
     }
 
+    // Populating next right pointer (Leetcode 116) ===============
+    public Node connect(Node root) {
+        Node first = root;
 
+        while(first != null && first.left != null){
+            Node curr = first;
 
+            while(curr != null){
+                // populate left.next 
+                curr.left.next = curr.right;
 
+                // populate right.next 
+                if(curr.next != null){
+                    curr.right.next = curr.next.left;
+                }
+                // move to next node
+                curr = curr.next;
+            }
+
+            first = first.left; // this is a perfect binary tree
+        }
+
+        return root;
+    }
+
+    // Leetcode 117 
+    public Node connect(Node root) {
+        Node first = root;
+        Node firstOfNextLevel = null;
+        Node prev = null;
+
+        while(first != null){
+            Node curr = first;
+
+            while(curr != null){
+                if(curr.left != null){
+                    if(firstOfNextLevel == null){ // this is the first non null node of next level
+                        firstOfNextLevel = curr.left;
+                        prev = curr.left;
+                    } else {
+                        prev.next = curr.left;
+                        prev = prev.next; // curr.left
+                    }
+                }
+
+                if(curr.right != null){
+                    if(firstOfNextLevel == null){ // this is the first non null node of next level
+                        firstOfNextLevel = curr.right;
+                        prev = curr.right;
+                    } else {
+                        prev.next = curr.right;
+                        prev = prev.next;
+                    }
+                }
+
+                curr = curr.next;
+            }
+
+            first = firstOfNextLevel;
+            firstOfNextLevel = null;
+            prev = null;
+        }
+
+        return root;
+    }
+
+    // Distribute coins (Leetcode 979)
+    public int getRequirement(TreeNode root, int[] moves){
+        if(root == null) return 0;
+
+        int leftReq = getRequirement(root.left, moves);
+        int rightReq = getRequirement(root.right, moves);
+
+        moves[0] += Math.abs(leftReq) + Math.abs(rightReq);
+
+        return leftReq + rightReq + 1 - root.val; 
+    }
+
+    public int distributeCoins(TreeNode root) {
+        int[] moves = new int[1];
+        
+        getRequirement(root, moves);
+
+        return moves[0];
+    }
+
+    // Leetcode 968
+    class Solution {
+        // -1 => need camera, 0 => covered, 1 => i am camera
+        int totalCameras;
+        public int getRequirement(TreeNode root){
+            if(root == null){
+                return 0;
+            }
+
+            int leftReq = getRequirement(root.left);
+            int rightReq = getRequirement(root.right);
+
+            if(leftReq == -1 || rightReq == -1){ // if any of left or right needs it
+                totalCameras++;
+                return 1;
+            }
+
+            if(leftReq == 1 || rightReq == 1){
+                return 0;
+            }
+
+            // neither i am camera, neither i am covered by left or right
+            return -1;
+        }
+
+        public int minCameraCover(TreeNode root) {
+            totalCameras = 0;
+
+            int rootReq = getRequirement(root);
+
+            if(rootReq == -1) totalCameras++;
+
+            return totalCameras;
+        }
+    }
 
 
 
